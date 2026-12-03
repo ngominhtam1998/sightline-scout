@@ -15,8 +15,12 @@
 3. **Strict Implementation of Every Documented GRID & Supplement Caveat:**
    - **`val-ability-supplements` `gap_exceeded` Contract (`resolveSupplementPose`):** Per `val-ability-supplements/README.md`, whenever `quality === "gap_exceeded"`, `interpolated` is ignored and the nearest frame by `|offset_ms|` is selected; 1 Hz VCT Americas 2025 series (`interval >= 700ms`) are automatically flagged as `lowRate` in the War Room UI.
    - **Abandoned / Restarted Map Rollbacks:** Explicitly handles `series-!started-game` by purging rolled-back `gameId` accumulators, separates multi-session files at `grid-started-feed`, discards invalid sessions (`valid: false`), and keys teams strictly by GRID `teamId` so duplicate broadcast names (`Shopify Rebellion Gold`) never merge.
-4. **JetBrains WebStorm Headless Static Inspections (`inspect.bat`) & 8/8 Tests:**
-   - Shared `.idea/runConfigurations/` (`Start Local GRID VALORANT War Room`, `Build Official GRID VALORANT Index`, `Run Deterministic & GRID Tests`) and `Project_Default.xml` inspections (`DuplicatedCode`, `HtmlFormInputWithoutLabel`, `JSIgnoredPromiseFromCall`, `JSUnusedLocalSymbols`, `TrivialIfJS`) verified to **0 `src/` warnings**.
+4. **JetBrains WebStorm 2026.3.0.1 Headless Static Inspections (`inspect.bat`) & Real Defects Resolved:**
+   - Shared `.idea/runConfigurations/` (`Start Local GRID VALORANT War Room`, `Build Official GRID VALORANT Index`, `Run Deterministic & GRID Tests`) and `Project_Default.xml` inspections ran directly via `WebStorm/bin/inspect.bat`, catching and resolving **4 real warnings before release**:
+     1. `JSUnusedGlobalSymbols` (`src/engine/valorantEngine.js:11`): removed unused exported constant `ABILITY_CATEGORIES`.
+     2. `TrivialIfJS` (`src/engine/valorantEngine.js:395`): simplified redundant filter branch to direct boolean return.
+     3. `JSCheckFunctionSignatures` (`src/etl/buildIndexCli.js:22`): added explicit JSDoc `@param` callback typing on `buildOfficialValCorpus`.
+     4. `CssInvalidPseudoSelector` / `CssInvalidHtmlTagReference` (`src/ui/app.js:305`): replaced template-interpolated inline `style="width:${pct}%"` with clean `data-pct` + DOM `.style.width` assignment.
    - All **8/8** Node.js tests (`npm test`) pass — including Test #2 (supplement `gap_exceeded` + 1 Hz `lowRate` guard), Test #6 (strict `title=val` & `session_valid=True` CSV filtering), Test #7 (duplicate team name disambiguation), and Test #8 (live streaming join on real Cloud9 GC `events_2972936` + `val-ability-supplements/2972936`).
 5. **Fail-Closed QA & Zero-Leakage License Enforcement:**
    - Every commit passes a `git diff --cached --name-only` license audit verifying **`0` GRID/cache files staged**.
