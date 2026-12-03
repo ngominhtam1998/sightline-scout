@@ -1,0 +1,15 @@
+{
+  "name": "sightline-scout",
+  "version": "1.0.0",
+  "description": "VALORANT Tactical Scouting, Utility Placement Vector Atlas & Operator Tendency Profiler on Cloud9 x JetBrains GRID Data",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server/server.js",
+    "index:grid": "node src/etl/buildIndexCli.js",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

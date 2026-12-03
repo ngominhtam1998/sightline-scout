@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGHTLINE SCOUT — Cloud9 × JetBrains VALORANT Utility Atlas &amp; Operator Profiler</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080e1a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2300b4ff' stroke-width='4'/%3E%3Cpath d='M32 8v12M32 44v12M8 32h12M44 32h12' stroke='%23ff4655' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ff4655'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="pill-badge">CLOUD9 × JETBRAINS · VALORANT CAT 1</span>
+        <h1>SIGHTLINE SCOUT</h1>
+        <span id="corpus-badge" class="corpus-badge">LOADING CORPUS…</span>
+      </div>
+      <div class="matchup-bar">
+        <label class="team-picker our-side">
+          <span class="side-tag">OUR SQUAD</span>
+          <select id="team-a-select" aria-label="Our VALORANT squad"></select>
+        </label>
+        <button id="swap-btn" class="icon-btn" title="Swap squads" aria-label="Swap squads">⇄</button>
+        <label class="team-picker opp-side">
+          <span class="side-tag">SCOUT TARGET</span>
+          <select id="team-b-select" aria-label="Opponent VALORANT squad to scout"></select>
+        </label>
+        <label class="map-picker">
+          <span class="side-tag">MAP</span>
+          <select id="map-select" aria-label="Select VALORANT map"></select>
+        </label>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist" aria-label="War Room Sections">
+      <button class="tab-btn active" data-tab="utility" role="tab" aria-selected="true">🎯 Utility Vector Atlas</button>
+      <button class="tab-btn" data-tab="operator" role="tab" aria-selected="false">🔭 Operator &amp; Sniper Profiler</button>
+      <button class="tab-btn" data-tab="veto" role="tab" aria-selected="false">🗺️ Map Veto &amp; Macro</button>
+      <button class="tab-btn" data-tab="brief" role="tab" aria-selected="false">📋 Coach Brief &amp; GRID Loader</button>
+      <span id="meta-strip" class="meta-strip"></span>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <!-- TAB 1: UTILITY PLACEMENT & 3D AIM VECTOR ATLAS (Blueprint #1) -->
+    <section id="tab-utility" class="tab-panel active">
+      <div class="toolbar">
+        <div class="filter-group" id="util-side-filters">
+          <button class="chip active" data-side="both">Both Sides</button>
+          <button class="chip" data-side="attacker">Attack</button>
+          <button class="chip" data-side="defender">Defense</button>
+        </div>
+        <div class="filter-group" id="util-cat-filters">
+          <button class="chip active" data-cat="all">All Utility</button>
+          <button class="chip cat-smokes" data-cat="smokes">Smokes</button>
+          <button class="chip cat-flash" data-cat="flash">Flash</button>
+          <button class="chip cat-recon" data-cat="recon">Recon</button>
+          <button class="chip cat-damage" data-cat="damage">Molly/Clear</button>
+          <button class="chip cat-mobility" data-cat="mobility">Mobility</button>
+        </div>
+        <label class="inline-select">
+          <span>Player:</span>
+          <select id="util-player-select" aria-label="Filter utility by player"></select>
+        </label>
+        <label class="inline-select">
+          <span>Scope:</span>
+          <select id="util-scope-select" aria-label="Scout target or our squad">
+            <option value="opp">Opponent Target</option>
+            <option value="ours">Our Squad</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="atlas-grid">
+        <div class="card radar-card">
+          <div class="card-head">
+            <div>
+              <h2 id="util-radar-title">Tactical Utility Vector Radar</h2>
+              <p id="util-radar-sub" class="sub-note">Interpolated 3D cast coordinates &amp; aim direction rays joined via val-ability-supplements</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot smokes"></span>Smokes
+              <span class="dot flash"></span>Flash
+              <span class="dot recon"></span>Recon
+              <span class="dot damage"></span>Clear
+              <span class="dot mobility"></span>Entry
+              <span class="dot plant"></span>Spike Plant
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="utility-canvas" width="900" height="620" aria-label="VALORANT tactical utility placement radar"></canvas>
+          </div>
+          <div id="util-timing-bars" class="timing-row"></div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Top Signature Utility Tendencies</h2>
+              <span id="util-sample-pill" class="small-pill">0 casts</span>
+            </div>
+            <div id="util-signatures" class="sig-list"></div>
+          </div>
+          <div class="card accent-card">
+            <div class="card-head">
+              <h2>Counter-Utility Coaching Adjustments</h2>
+            </div>
+            <ul id="util-counters" class="advice-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OPERATOR TENDENCY & SNIPER PROFILER (Blueprint #2) -->
+    <section id="tab-operator" class="tab-panel">
+      <div class="kpi-strip" id="op-kpi-strip"></div>
+
+      <div class="atlas-grid">
+        <div class="card radar-card">
+          <div class="card-head">
+            <div>
+              <h2 id="op-radar-title">Operator Sightline Vector Map</h2>
+              <p class="sub-note">Killer (origin dot) → Victim (arrowhead) engagement vectors · First-Blood duels highlighted in bright gold</p>
+            </div>
+            <div class="filter-group" id="op-side-filters">
+              <button class="chip active" data-op-side="both">Both</button>
+              <button class="chip" data-op-side="defender">Defense Op</button>
+              <button class="chip" data-op-side="attacker">Attack Op</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="operator-canvas" width="900" height="580" aria-label="VALORANT Operator sightline engagement map"></canvas>
+          </div>
+          <div class="legend-bar">
+            <span><span class="dot op-def"></span>Defense Operator Kill</span>
+            <span><span class="dot op-atk"></span>Attack Operator Kill</span>
+            <span><span class="dot op-fb"></span>Opening First Blood</span>
+            <span><span class="dot plant"></span>Spike Plant Zone</span>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Enemy Sniper Threat Board</h2>
+              <span id="op-sample-pill" class="small-pill">0 Op kills</span>
+            </div>
+            <div id="op-snipers" class="sniper-list"></div>
+          </div>
+          <div class="card warn-card">
+            <div class="card-head">
+              <h2>Anti-Operator &amp; Economy Counter-Plan</h2>
+            </div>
+            <ul id="op-counters" class="advice-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MAP VETO & MATCHUP MACRO SCOUTING -->
+    <section id="tab-veto" class="tab-panel">
+      <div class="kpi-strip" id="macro-kpi-strip"></div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Bo3 / Bo5 Automated Map Veto &amp; Side Conversion Matrix</h2>
+            <p class="sub-note">Bayesian-smoothed win edge comparing Attack/Defense split, Pistol WR, Post-Plant conversion, Operator volume &amp; top agent comps</p>
+          </div>
+        </div>
+        <div id="veto-table-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COACH BRIEF & LICENSE.md DATA LOADER -->
+    <section id="tab-brief" class="tab-panel">
+      <div class="brief-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>📋 Pre-Match Head Coach Tactical Dossier</h2>
+            <div class="btn-row">
+              <button id="copy-brief-btn" class="primary-btn">Copy Markdown</button>
+              <button id="download-brief-btn" class="ghost-btn">↓ Download .md Brief</button>
+            </div>
+          </div>
+          <pre id="coach-brief-pre" class="brief-pre"></pre>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>📁 Load Official GRID Data (100% LICENSE.md Compliant)</h2>
+            </div>
+            <p class="sub-note">
+              Per Cloud9 × JetBrains <code>LICENSE.md</code>, zero raw or derived GRID data is committed to GitHub or hosted publicly.
+              Run locally with <code>STL_DATA_DIR=/path/to/stl-hackathon-2026-grid-starter npm start</code> to stream all <strong>857 VALORANT feeds + 856 ability-aim supplements</strong> natively in Node.js 24 — or load your local <code>meta/games.csv</code> + <code>meta/rosters.csv</code> directly in-browser below (zero upload):
+            </p>
+            <div class="upload-box">
+              <label for="meta-csv-input" class="upload-label">Select <code>meta/games.csv</code> + <code>meta/rosters.csv</code> (multi-select):</label>
+              <input id="meta-csv-input" type="file" accept=".csv" multiple />
+              <div id="csv-load-status" class="sub-note"></div>
+              <button id="reset-sandbox-btn" class="ghost-btn full-w">Reset to Synthetic Sandbox</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>🛠️ Engineered with JetBrains WebStorm 2026.3.0.1</h2>
+            </div>
+            <p class="sub-note">
+              Committed <code>.idea/</code> configs, 3 shared npm Run Configurations, strict <code>Project_Default.xml</code> static inspections (<code>0 src/</code> warnings), zero external runtime dependencies, and <strong>8/8</strong> automated Node + zstd streaming tests.
+            </p>
+            <div class="link-row">
+              <a href="https://github.com/ngominhtam1998/sightline-scout" target="_blank" rel="noopener">GitHub Repo (MIT) ↗</a>
+              <a href="https://github.com/ngominhtam1998/sightline-scout/blob/main/AI_SHOWCASE.md" target="_blank" rel="noopener">AI Workflow Story ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

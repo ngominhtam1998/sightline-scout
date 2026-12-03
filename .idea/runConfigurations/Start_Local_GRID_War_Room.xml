@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Start Local GRID VALORANT War Room" type="js.build_tools.npm">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="start" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs>
+      <env name="STL_DATA_DIR" value="../stl-hackathon-2026-grid-starter" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>
